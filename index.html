@@ -113,6 +113,46 @@ tbody tr:hover td{background:rgba(255,255,255,.02)}
 .toast.ok{border-color:rgba(59,180,100,.5)}.toast.er{border-color:rgba(226,75,74,.5)}
 .btnlo{background:transparent;border:1px solid var(--bd);color:var(--mt);padding:.4rem 1rem;border-radius:6px;cursor:pointer;font-size:.85rem;transition:all .2s;font-family:inherit}
 .btnlo:hover{border-color:#e8e4d9;color:#e8e4d9}
+
+/* ── MOBILE RESPONSIVE ───────────────────────────────────── */
+@media(max-width:600px){
+  nav{padding:.9rem 1rem}
+  .logo{font-size:.92rem}
+  .logo small{font-size:.56rem}
+  .tb{padding:.38rem .65rem;font-size:.78rem}
+  .tabs{gap:.35rem}
+  .page{padding:1.5rem 1rem}
+  .dash-page{padding:1rem}
+  .ph h1{font-size:1.55rem}
+  .ph p{font-size:.85rem}
+  .card{padding:1.4rem 1.1rem}
+  .r2{grid-template-columns:1fr}
+  .r3{grid-template-columns:1fr}
+  .method-cards{grid-template-columns:1fr}
+  .sgrid{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr;gap:.75rem}
+  .fg input,.fg select,.fg textarea{padding:.85rem 1rem;font-size:1rem}
+  .btnp{padding:1rem;font-size:1rem}
+  .btnb{padding:1rem}
+  .rh{flex-direction:column;gap:.75rem}
+  .badge{align-self:flex-start}
+  .pval{font-size:1.6rem}
+  .dash-top{flex-direction:column;gap:1rem}
+  .dash-top h2{font-size:1.4rem}
+  .ttop{flex-direction:column;gap:.75rem;align-items:flex-start}
+  .srch{width:100%}
+  .twrap{overflow-x:auto}
+  table{min-width:560px}
+  .upload-area{padding:1.5rem 1rem}
+  .modal{padding:1.2rem}
+  .mcard{padding:1.1rem}
+  .stat{display:flex;justify-content:space-between;align-items:center}
+  .svl{font-size:1.3rem}
+  .lcard{padding:1.5rem 1.1rem}
+  .ai-analysis{font-size:.84rem}
+  .bkr{font-size:.85rem}
+  .detail-row{font-size:.83rem}
+}
 .modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:100;align-items:center;justify-content:center;padding:1.5rem}
 .modal-bg.open{display:flex}
 .modal{background:var(--cd);border:1px solid var(--bd);border-radius:16px;padding:2rem;max-width:660px;width:100%;max-height:90vh;overflow-y:auto}
@@ -179,13 +219,16 @@ window.addEventListener('load', function(){
     document.getElementById("td").className="tb";
     document.getElementById("pq").className="page active";
     document.getElementById("pd").className="dash-page";
+    // Never auto-render dash when switching to quote tab
   };
   document.getElementById("td").onclick=function(){
     document.getElementById("tq").className="tb";
     document.getElementById("td").className="tb on";
     document.getElementById("pq").className="page";
     document.getElementById("pd").className="dash-page active";
-    renderDash();
+    // Only render dash when staff manually clicks dashboard tab
+    if(!loggedIn) renderLogin();
+    else renderDash();
   };
 
   document.getElementById("modal-close").onclick=function(){document.getElementById("modal").className="modal-bg";};
@@ -596,11 +639,17 @@ Respond ONLY with valid JSON, no markdown:
   // ── Firebase listener ──────────────────────────────────────
   db.collection("quotes").orderBy("createdAt","desc").onSnapshot(function(snap){
     allQuotes=snap.docs.map(d=>({id:d.id,...d.data()}));
-    if(loggedIn&&document.getElementById("pd").classList.contains("active"))renderDash();
+    // Only re-render dashboard if staff is logged in AND currently viewing dashboard
+    const dashActive=document.getElementById("pd").classList.contains("active");
+    const quoteActive=document.getElementById("pq").classList.contains("active");
+    if(loggedIn && dashActive && !quoteActive) renderDash();
   },function(){toast("Could not load quotes","er");});
 
+  // Boot — always start on quote page, dashboard completely hidden
   renderForm();
-  renderLogin();
+  // Dashboard stays empty until staff clicks the tab
+  document.getElementById("pd").className="dash-page";
+  document.getElementById("pd").innerHTML="";
 });
 </script>
 </body>
